@@ -52,7 +52,28 @@ $('focus').innerHTML='<div><strong>'+i+'. '+v+' · '+t+'</strong><p>'+addresses[
 $('jump').onclick=()=>$('stop'+i).scrollIntoView({block:'center'})
 if(scroll)$('route').scrollIntoView({block:'center'})
 }
+Object.assign(addresses,{'제주에인 감귤밭 카페':'제주특별자치도 서귀포시 호근서호로 20-14','화고 흑돼지 신시가지점':'제주특별자치도 서귀포시 신서로32번길 20'})
+const original25={trip:trip[2],route:routes[2],status:status[2]}
+let orchard=false
 function render(n){
+$('options25')?.remove()
+if(n===2){
+ const panel=document.createElement('div')
+ panel.id='options25'
+ panel.style.cssText='display:flex;gap:6px;padding:8px 12px;flex-wrap:wrap'
+ $('route').before(panel)
+ ;['올레시장 · 고등어회','🍊 감귤밭 · 화고'].forEach((name,i)=>{
+ const b=document.createElement('button')
+ b.textContent=name;b.setAttribute('aria-pressed',String(i===+orchard))
+ b.style.cssText='padding:8px 12px;border-radius:10px;font-size:14px;background:'+(i===+orchard?'#205d49;color:white':'#fbedda')
+ b.onclick=()=>{orchard=!!i;render(2)}
+ panel.append(b)
+ })
+ trip[2]=orchard?[...original25.trip.slice(0,4),['15:40','제주에인 감귤밭 카페','카페와 감귤밭 산책 · 성탄절 영업과 감귤 따기 가능 여부 확인',1],['17:30','화고 흑돼지 신시가지점','숙성 흑돼지 저녁 후보 · 성탄절 영업과 대기 확인',1],['식사 후','호텔 윈스토리','15시부터 입실 가능 · 저녁 후 체크인 가능 여부 확인']]:original25.trip
+ routes[2]=orchard?[...original25.route.slice(0,3),[4,442,245,'감귤밭'],[5,381,316,'화고'],[6,549,321,'윈스토리']]:original25.route
+ status[2]=orchard?[...original25.status.slice(0,3),'카페 후보','식당 후보','숙박 예약']:original25.status
+}
+
 day=n;items=trip[n].slice(1)
 $('days').innerHTML=days.map((v,i)=>'<button style="--c:'+colors[i]+'" aria-pressed="'+(i===n)+'" onclick="render('+i+')"><b>DAY 0'+(i+1)+'</b>12.'+(23+i)+' '+v+'</button>').join('')
 $('heading').textContent=trip[n][0]
@@ -62,7 +83,7 @@ $('list').innerHTML=items.map(([t,v,d],k)=>{
 const i=k+1,s=status[n][k],q=encodeURIComponent(v==='수원광교박물관'?'수원광교박물관(공항버스)':addresses[v])
 return `<div id="stop${i}" class="item" data-i="${i}"><button class="place" onclick="choose(${i},true)"><span class="num">${i}</span><time>${t}</time><strong>${v}</strong><span class="tag ${/완료|숙박/.test(s)?'yes':''}">${s}</span></button><p>${d}</p><details><summary>주소 · 지도 열기</summary><p>${v==='수원광교박물관'?'박물관 기준 · ':''}${addresses[v]}</p><div class="links"><a target="_blank" rel="noreferrer" href="https://map.naver.com/p/search/${q}">네이버 지도 ↗</a><a target="_blank" rel="noreferrer" href="https://map.kakao.com/link/search/${q}">카카오맵 ↗</a></div></details></div>`
 }).join('')
-$('notes').innerHTML=`<div class="memo"><small><span aria-hidden="true" style="font-size:10px">🏠</span> STAY　·　예약 완료</small><b>${stay[n]}</b><p>${desc[n]}</p></div><div class="memo"><small><span aria-hidden="true" style="font-size:10px">🚗</span> TRANSIT　·　${n===0||n===3?'버스·항공 예매 및 좌석 신청 완료':'차량 예약 완료'}</small><b>아이오닉 6 · 전기차</b><p>${car[n]}</p><a href="tel:0647119393">제주한라렌트카 064-711-9393</a></div><div class="memo"><small>CHECK LIST　/　12.${23+n}</small>${todo[n].map((v,i)=>'<label><input type="checkbox" id="jeju26-'+n+'-'+i+'">'+v+'</label>').join('')}</div>`
+$('notes').innerHTML=`<div class="memo"><small><span aria-hidden="true" style="font-size:10px">🏠</span> STAY　·　예약 완료</small><b>${stay[n]}</b><p>${desc[n]}</p></div><div class="memo"><small><span aria-hidden="true" style="font-size:10px">🚗</span> TRANSIT　·　${n===0||n===3?'버스·항공 예매 및 좌석 신청 완료':'차량 예약 완료'}</small><b>아이오닉 6 · 전기차</b><p>${car[n]}</p><a href="tel:0647119393">제주한라렌트카 064-711-9393</a></div><div class="memo"><small>CHECK LIST　/　12.${23+n}</small>${(n===2&&orchard?[todo[n][0],"감귤 체험과 화고 영업 확인",todo[n][2]]:todo[n]).map((v,i)=>'<label><input type="checkbox" id="jeju26-'+n+'-'+(n===2&&orchard&&i===1?'orchard':i)+'">'+v+'</label>').join('')}</div>`
 document.querySelectorAll('input').forEach(el=>{try{el.checked=localStorage.getItem(el.id)==='1'}catch{}el.onchange=()=>{try{localStorage.setItem(el.id,el.checked?'1':'0')}catch{}}})
 document.querySelectorAll('#route [data-i]').forEach(el=>{el.onclick=()=>choose(+el.dataset.i);if(el.matches('.pin'))el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.onclick()}}})
 choose(routes[n][0][0])
