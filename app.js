@@ -93,6 +93,17 @@ const i=k+1,s=status[n][k],q=encodeURIComponent(v==='수원광교박물관'?'수
 return `<div id="stop${i}" class="item" data-i="${i}"><button class="place" onclick="choose(${i},true)"><span class="num">${i}</span><time>${t}</time><strong>${v}</strong><span class="tag ${/완료|숙박/.test(s)?'yes':''}">${s}</span></button><p>${d}</p><details><summary>주소 · 지도 열기</summary><p>${v==='수원광교박물관'?'박물관 기준 · ':''}${addresses[v]}</p><div class="links"><a target="_blank" rel="noreferrer" href="https://map.naver.com/p/search/${q}">네이버 지도 ↗</a><a target="_blank" rel="noreferrer" href="https://map.kakao.com/link/search/${q}">카카오맵 ↗</a></div></details></div>${k<items.length-1?'<div class="leg">'+travelLeg(k)+'</div>':''}`
 }).join('')
 $('notes').innerHTML=`<div class="memo"><small><span aria-hidden="true" style="font-size:10px">🏠</span> STAY　·　예약 완료</small><b>${stay[n]}</b><p>${desc[n]}</p></div><div class="memo"><small><span aria-hidden="true" style="font-size:10px">🚗</span> TRANSIT　·　${n===0||n===3?'버스·항공 예매 및 좌석 신청 완료':'차량 예약 완료'}</small><b>아이오닉 6 · 전기차</b><p>${car[n]}</p><a href="tel:0647119393">제주한라렌트카 064-711-9393</a></div><div class="memo"><small>CHECK LIST　/　12.${23+n}</small>${(n===2&&orchard?[todo[n][0],"감귤 체험과 화고 영업 확인",todo[n][2]]:todo[n]).map((v,i)=>'<label><input type="checkbox" id="jeju26-'+n+'-'+(n===2&&orchard&&i===1?'orchard':i)+'">'+v+'</label>').join('')}</div>`
+$('dayChecklist')?.remove()
+const checklist=$('notes').lastElementChild
+$('days').after(checklist)
+checklist.id='dayChecklist'
+checklist.querySelector('small').textContent='12월 '+(23+n)+'일 '+days[n]+'요일 체크리스트'
+const additions=[['07:30 광교박물관 공항버스 승차 위치 확인','스테이 잔다 22시 전 입실'],['카트 예약 여부와 이용 시간 확인'],['스테이 잔다 11시까지 퇴실','호텔 윈스토리 체크인 시간 확인'],['제주한라렌트카 10:30 조기 반납 가능 여부 확인','12:45 제주 출발편 탑승 준비','16:10 김포공항 버스 승차']][n]
+additions.forEach((label,i)=>{
+ const row=document.createElement('label'),box=document.createElement('input')
+ box.type='checkbox';box.id='jeju26-extra-'+n+'-'+i
+ row.append(box,label);checklist.append(row)
+})
 document.querySelectorAll('input').forEach(el=>{try{el.checked=localStorage.getItem(el.id)==='1'}catch{}el.onchange=()=>{try{localStorage.setItem(el.id,el.checked?'1':'0')}catch{}}})
 document.querySelectorAll('#route [data-i]').forEach(el=>{el.onclick=()=>choose(+el.dataset.i);if(el.matches('.pin'))el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.onclick()}}})
 choose(routes[n][0][0])
