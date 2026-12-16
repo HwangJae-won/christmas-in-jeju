@@ -27,6 +27,7 @@ $('route').innerHTML=(day?'':block)+`<svg class="map" viewBox="0 0 720 370" aria
 ${pins.map(([i,x,y,v])=>`<g class="pin" role="button" tabindex="0" aria-label="${i} ${v}" data-i="${i}" transform="translate(${x} ${y})"><path fill="#22533f" d="M-9 10L0 24L9 10Z"/><circle r="18" fill="#22533f" stroke="white" stroke-width="2"/><text text-anchor="middle" y="6" fill="white">${i}</text><text class="name" text-anchor="middle" y="-25">${v}</text></g>`).join('')}</svg>`+(day?block:'')
 }
 function choose(i,scroll){
+if(scroll && activeMap?.points[i]) activeMap.map.panTo(activeMap.points[i])
 const [t,v,d]=items[i-1]
 document.querySelectorAll('[data-i]').forEach(el=>el.classList.toggle(el.matches('.pin')?'active':el.matches('.item')?'selected':'sel',+el.dataset.i===i))
 $('focus').innerHTML='<div><strong>'+i+'. '+v+' · '+t+'</strong><p>'+addresses[v]+'</p></div><button id="jump">일정 보기 ↓</button>'
@@ -38,6 +39,7 @@ day=n;items=trip[n].slice(1)
 $('days').innerHTML=days.map((v,i)=>'<button style="--c:'+colors[i]+'" aria-pressed="'+(i===n)+'" onclick="render('+i+')"><b>DAY 0'+(i+1)+'</b>12.'+(23+i)+' '+v+'</button>').join('')
 $('heading').textContent=trip[n][0]
 map()
+roadMap(n)
 $('list').innerHTML=items.map(([t,v,d],k)=>{
 const i=k+1,s=status[n][k],q=encodeURIComponent(v==='수원광교박물관'?'수원광교박물관(공항버스)':addresses[v])
 return `<div id="stop${i}" class="item" data-i="${i}"><button class="place" onclick="choose(${i},true)"><span class="num">${i}</span><time>${t}</time><strong>${v}</strong><span class="tag ${/완료|숙박/.test(s)?'yes':''}">${s}</span></button><p>${d}</p><details><summary>주소 · 지도 열기</summary><p>${v==='수원광교박물관'?'박물관 기준 · ':''}${addresses[v]}</p><div class="links"><a target="_blank" rel="noreferrer" href="https://map.naver.com/p/search/${q}">네이버 지도 ↗</a><a target="_blank" rel="noreferrer" href="https://map.kakao.com/link/search/${q}">카카오맵 ↗</a></div></details></div>`
@@ -47,4 +49,80 @@ document.querySelectorAll('input').forEach(el=>{try{el.checked=localStorage.getI
 document.querySelectorAll('#route [data-i]').forEach(el=>{el.onclick=()=>choose(+el.dataset.i);if(el.matches('.pin'))el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.onclick()}}})
 choose(routes[n][0][0])
 }
+
+let activeMap
+const sdk=new Promise((resolve,reject)=>{
+ const script=document.createElement('script')
+ script.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey=be5888c64a80c838e238ccf09822e6f1&libraries=services&autoload=false'
+ script.onerror=reject
+ script.onload=()=>{try{window.kakao.maps.load(()=>resolve(window.kakao.maps))}catch(e){reject(e)}}
+ document.head.append(script)
+})
+const coords=new Map()
+function locate(K,address){
+ if(!coords.has(address))coords.set(address,new Promise(resolve=>{
+ new K.services.Geocoder().addressSearch(address.replace(/ 1층$/,''),(rows,state)=>{
+ const p=rows?.[0]
+ resolve(state==='OK'&&p?new K.LatLng(+p.y,+p.x):null)
+ })
+ }))
+ return coords.get(address)
+}
+async function roadMap(n){
+ activeMap=null
+ const svg=$('route').querySelector('svg')
+ const note=document.createElement('div')
+ note.style.cssText='padding:10px;font-size:13px;color:#375c50'
+ svg.after(note)
+ note.textContent='카카오맵 불러오는 중…'
+ const box=document.createElement('div')
+ box.style.cssText='width:100%;height:clamp(300px,43vw,440px);border-radius:12px'
+ const stops=routes[n].map(([i,,,label])=>({i,label,name:items[i-1][1]}))
+ const timeout=new Promise((_,fail)=>setTimeout(()=>fail(Error()),10000))
+ try{
+ const K=await Promise.race([sdk,timeout])
+ const path=await Promise.race([Promise.all(stops.map(s=>locate(K,addresses[s.name]))),timeout])
+ if(!svg.isConnected)return
+ if(path.some(p=>!p))throw Error()
+ svg.before(box)
+ const map=new K.Map(box,{center:path[0],level:8})
+ const bounds=new K.LatLngBounds(),points={}
+ path.forEach((p,j)=>{
+ bounds.extend(p)
+ const {i,name}=stops[j]
+ points[i]=p
+ const b=document.createElement('button')
+ b.style.cssText='background:#205d49;border:2px solid white;color:white;border-radius:50%;width:32px;height:32px;font-weight:bold;box-shadow:0 2px 6px #0004'
+ b.textContent=i;b.title=name;b.setAttribute('aria-label',i+' '+name)
+ b.onclick=()=>choose(i)
+ new K.CustomOverlay({map,position:p,content:b,clickable:true})
+ })
+ new K.Polyline({map,path,strokeColor:'#c84350',strokeWeight:4,strokeStyle:'shortdash'})
+ map.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT)
+ const fit=()=>{map.relayout();map.setBounds(bounds,36,44,36,36)}
+ fit()
+ svg.style.display='none'
+ activeMap={map,points}
+ note.textContent='점선은 방문 순서예요. 구간을 누르면 카카오맵에서 길찾기가 열려요.'
+ const reset=document.createElement('button')
+ reset.textContent='전체 보기';reset.onclick=fit;reset.style.fontWeight='bold';note.append(reset)
+ const links=document.createElement('div')
+ links.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:8px'
+ note.append(links)
+ const place=j=>encodeURIComponent(stops[j].name)+','+path[j].getLat()+','+path[j].getLng()
+ stops.slice(1).forEach((s,j)=>{
+ const a=document.createElement('a')
+ a.href='https://map.kakao.com/link/from/'+place(j)+'/to/'+place(j+1)
+ a.target='_blank';a.rel='noopener noreferrer'
+ a.style.cssText='background:#e5f2eb;border-radius:8px;padding:6px 9px;text-decoration:none'
+ a.textContent=stops[j].label+' → '+s.label+' ↗'
+ links.append(a)
+ })
+ }catch{
+ box.remove();svg.style.display=''
+ note.textContent='카카오맵을 불러오지 못해 방문 순서 약도를 표시해요. 일정에서 주소와 지도를 열 수 있어요.'
+ }
+}
+$('route').previousElementSibling.lastChild.replaceWith(' 제주 동선 · 번호를 눌러 보세요')
+document.querySelector('footer').textContent='연결선은 방문 순서입니다. 실제 도로와 소요 시간은 길찾기에서 확인하세요. 체크 기록은 이 브라우저에 저장됩니다.'
 render(0)
