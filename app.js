@@ -11,6 +11,22 @@ const stay=['스테이 잔다 · 첫날','스테이 잔다 · 둘째 날','호�
 const desc=['16시 이후, 22시 전 입실 · 독채 안채/바깥채 랜덤 배정. 항공 결항 증빙 시 전액 환불.','독채 · 자쿠지 이용 가능<br>내일 11시까지 체크아웃','잔다 11시 퇴실 → 윈스토리 15시부터 입실<br>스탠다드 더블 · 내일 11시까지 퇴실','11시 퇴실 마감 · 09시 출발 권장<br>10:30 조기 반납 가능 여부 확인']
 const car=['07:30 광교 → 08:40 김포 예상<br>ZE281 김포 10:55 → 제주 12:10<br>13:00 차량 인수','애월 → 한림 → 애월<br>26일 12시까지 대여','애월 → 한경 → 안덕 → 서귀포<br>내일 계약상 반납은 12시','계약 12:00 반납 · 10:30 반납 권장<br>ZE210 제주 12:45 → 김포 14:00<br>16:10 김포 → 광교박물관']
 const status=[['출발지','예매 완료','도착 예상','예매 완료','예매 완료','예약 완료','산책 예정','예약 완료','식당 후보'],['장소 확인','방문 예정','선택 코스','숙박 예약'],['퇴실 예정','영업 확인','개화 확인','예약 완료','선택 코스','입고 확인'],['출발 권장','조기 반납 문의','예매 완료','도착 예정','예매 완료','하차']]
+// Continue each day from the previous night's lodging.
+trip[0].push(['식사 후','스테이 잔다','고이정에서 숙소로 돌아와 첫날 마무리'])
+trip[1].splice(1,0,['오전','스테이 잔다','전날 묵은 숙소에서 카트장으로 출발'])
+trip[2].push(['식사 후','호텔 윈스토리','저녁 식사 후 호텔로 복귀 · 내일 출발 전 짐 챙기기'])
+trip[3].push(['귀가','광교 경동 해피리움','광교박물관에서 내려 집으로 이동'])
+status[0].push('숙소 복귀')
+status[1].unshift('숙소 출발')
+status[1][4]='숙소 복귀'
+status[2].push('숙소 복귀')
+status[3].push('도착지')
+extra[3].push('해피리움')
+routes[0].push([10,262,78,'잔다 복귀'])
+routes[1].forEach(p=>p[0]++)
+routes[1].unshift([1,244,82,'잔다 출발'])
+routes[1][4][3]='잔다 복귀'
+routes[2].push([7,443,318,'호텔 복귀'])
 let day,items
 function map(){
 const pins=routes[day],strip=extra[day].map((v,i)=>'<button data-i="'+(i+(day?3:1))+'"><b>'+(i+(day?3:1))+'</b>'+v+'</button>').join(' → ')
@@ -24,7 +40,7 @@ $('route').innerHTML=(day?'':block)+`<svg class="map" viewBox="0 0 720 370" aria
 <text x="541" y="177" text-anchor="middle" font-size="15" fill="#718777">한라산</text>
 <text x="28" y="38" fill="#458398" font-family="Georgia" font-style="italic" font-size="22">Jeju Island</text><text x="676" y="62" fill="#235c49" font-size="18">↑ N</text>
 <polyline points="${pins.map(p=>p[1]+','+p[2]).join(' ')}" fill="none" stroke="#cc4452" stroke-width="4" stroke-dasharray="8 5" stroke-linecap="round"/>
-${pins.map(([i,x,y,v])=>`<g class="pin" role="button" tabindex="0" aria-label="${i} ${v}" data-i="${i}" transform="translate(${x} ${y})"><path fill="#22533f" d="M-9 10L0 24L9 10Z"/><circle r="18" fill="#22533f" stroke="white" stroke-width="2"/><text text-anchor="middle" y="6" fill="white">${i}</text><text class="name" text-anchor="middle" y="-25">${v}</text></g>`).join('')}</svg>`+(day?block:'')
+${pins.map(([i,x,y,v])=>`<g class="pin" role="button" tabindex="0" aria-label="${i} ${v}" data-i="${i}" transform="translate(${x+(pins.filter(p=>p[1]===x&&p[2]===y).length>1?(i===pins.at(-1)[0]?36:-36):0)} ${y})"><path fill="#22533f" d="M-9 10L0 24L9 10Z"/><circle r="18" fill="#22533f" stroke="white" stroke-width="2"/><text text-anchor="middle" y="6" fill="white">${i}</text><text class="name" text-anchor="middle" y="-25">${v}</text></g>`).join('')}</svg>`+(day?block:'')
 }
 function choose(i,scroll){
 if(scroll && activeMap?.points[i]) activeMap.map.panTo(activeMap.points[i])
@@ -87,6 +103,7 @@ async function roadMap(n){
  svg.before(box)
  const map=new K.Map(box,{center:path[0],level:8})
  const bounds=new K.LatLngBounds(),points={}
+ const groups=new Map()
  path.forEach((p,j)=>{
  bounds.extend(p)
  const {i,name}=stops[j]
@@ -95,7 +112,14 @@ async function roadMap(n){
  b.style.cssText='background:#205d49;border:2px solid white;color:white;border-radius:50%;width:32px;height:32px;font-weight:bold;box-shadow:0 2px 6px #0004'
  b.textContent=i;b.title=name;b.setAttribute('aria-label',i+' '+name)
  b.onclick=()=>choose(i)
- new K.CustomOverlay({map,position:p,content:b,clickable:true})
+ const key=p.getLat()+','+p.getLng()
+ if(!groups.has(key)){
+ const group=document.createElement('div')
+ group.style.display='flex'
+ groups.set(key,group)
+ new K.CustomOverlay({map,position:p,content:group,clickable:true})
+ }
+ groups.get(key).append(b)
  })
  new K.Polyline({map,path,strokeColor:'#c84350',strokeWeight:4,strokeStyle:'shortdash'})
  map.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT)
@@ -115,7 +139,7 @@ async function roadMap(n){
  a.href='https://map.kakao.com/link/from/'+place(j)+'/to/'+place(j+1)
  a.target='_blank';a.rel='noopener noreferrer'
  a.style.cssText='background:#e5f2eb;border-radius:8px;padding:6px 9px;text-decoration:none'
- a.textContent=stops[j].label+' → '+s.label+' ↗'
+ a.textContent=stops[j].i+' '+stops[j].label+' → '+s.i+' '+s.label+' ↗'
  links.append(a)
  })
  }catch{
