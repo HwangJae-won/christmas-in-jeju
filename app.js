@@ -55,6 +55,15 @@ if(scroll)$('route').scrollIntoView({block:'center'})
 Object.assign(addresses,{'제주에인 감귤밭 카페':'제주특별자치도 서귀포시 호근서호로 20-14','화고 흑돼지 신시가지점':'제주특별자치도 서귀포시 신서로32번길 20'})
 const original25={trip:trip[2],route:routes[2],status:status[2]}
 let orchard=false
+function travelLeg(k){
+ const labels=[
+ ['정류장으로 이동','공항버스 약 70분','공항 내 이동 · 대기','항공 75분','셔틀 · 차량 6분, 대기 별도','33분 · 19.1km','7분 · 3.6km','1분 · 0.6km','4분 · 2.0km'],
+ ['20분 · 12.9km','15분 · 12.8km','21분 · 11.6km','23분 · 13.9km'],
+ orchard?['27분 · 17.6km','22분 · 15.7km','27분 · 20.5km','9분 · 4.5km','13분 · 5.8km']:['27분 · 17.6km','22분 · 15.7km','34분 · 22.4km','5분 · 1.4km','3분 · 0.9km','4분 · 1.2km'],
+ ['61분 · 50.9km','셔틀 · 차량 11분, 대기 별도','항공 75분','공항 내 이동 · 대기','공항버스 탑승','정류장에서 귀가']]
+ const label=labels[day][k]
+ return /^\d/.test(label)?'차량 약 '+label:label
+}
 function render(n){
 $('options25')?.remove()
 if(n===2){
@@ -81,7 +90,7 @@ map()
 roadMap(n)
 $('list').innerHTML=items.map(([t,v,d],k)=>{
 const i=k+1,s=status[n][k],q=encodeURIComponent(v==='수원광교박물관'?'수원광교박물관(공항버스)':addresses[v])
-return `<div id="stop${i}" class="item" data-i="${i}"><button class="place" onclick="choose(${i},true)"><span class="num">${i}</span><time>${t}</time><strong>${v}</strong><span class="tag ${/완료|숙박/.test(s)?'yes':''}">${s}</span></button><p>${d}</p><details><summary>주소 · 지도 열기</summary><p>${v==='수원광교박물관'?'박물관 기준 · ':''}${addresses[v]}</p><div class="links"><a target="_blank" rel="noreferrer" href="https://map.naver.com/p/search/${q}">네이버 지도 ↗</a><a target="_blank" rel="noreferrer" href="https://map.kakao.com/link/search/${q}">카카오맵 ↗</a></div></details></div>`
+return `<div id="stop${i}" class="item" data-i="${i}"><button class="place" onclick="choose(${i},true)"><span class="num">${i}</span><time>${t}</time><strong>${v}</strong><span class="tag ${/완료|숙박/.test(s)?'yes':''}">${s}</span></button><p>${d}</p><details><summary>주소 · 지도 열기</summary><p>${v==='수원광교박물관'?'박물관 기준 · ':''}${addresses[v]}</p><div class="links"><a target="_blank" rel="noreferrer" href="https://map.naver.com/p/search/${q}">네이버 지도 ↗</a><a target="_blank" rel="noreferrer" href="https://map.kakao.com/link/search/${q}">카카오맵 ↗</a></div></details></div>${k<items.length-1?'<div class="leg">'+travelLeg(k)+'</div>':''}`
 }).join('')
 $('notes').innerHTML=`<div class="memo"><small><span aria-hidden="true" style="font-size:10px">🏠</span> STAY　·　예약 완료</small><b>${stay[n]}</b><p>${desc[n]}</p></div><div class="memo"><small><span aria-hidden="true" style="font-size:10px">🚗</span> TRANSIT　·　${n===0||n===3?'버스·항공 예매 및 좌석 신청 완료':'차량 예약 완료'}</small><b>아이오닉 6 · 전기차</b><p>${car[n]}</p><a href="tel:0647119393">제주한라렌트카 064-711-9393</a></div><div class="memo"><small>CHECK LIST　/　12.${23+n}</small>${(n===2&&orchard?[todo[n][0],"감귤 체험과 화고 영업 확인",todo[n][2]]:todo[n]).map((v,i)=>'<label><input type="checkbox" id="jeju26-'+n+'-'+(n===2&&orchard&&i===1?'orchard':i)+'">'+v+'</label>').join('')}</div>`
 document.querySelectorAll('input').forEach(el=>{try{el.checked=localStorage.getItem(el.id)==='1'}catch{}el.onchange=()=>{try{localStorage.setItem(el.id,el.checked?'1':'0')}catch{}}})
