@@ -5,7 +5,6 @@ const routes=[
 [[1,355,148,'9.81파크'],[2,192,231,'금오름'],[3,76,184,'협재'],[4,244,82,'잔다']],
 [[1,244,82,'잔다'],[2,96,242,'뚱보아저씨'],[3,300,260,'카멜리아힐'],[4,443,318,'윈스토리'],[5,535,231,'올레시장'],[6,624,294,'모루쿠다']],
 [[1,487,317,'윈스토리'],[2,422,85,'렌터카'],[3,559,57,'제주공항']]]
-const extra=[['해피리움','광교박물관','김포 도착','김포 출발','제주'],[],[],['제주','김포 도착','김포 출발','광교박물관']]
 const todo=[['신분증·운전면허증 챙기기','차량 외관 촬영 및 충전량 확인','입실 안내 문자 확인 후 답장'],['카트장 이름과 운영 여부 확인','오름 갈 때 운동화와 방풍 외투 챙기기','자쿠지 이용 방법 확인'],['뚱보아저씨 성탄절 영업 확인','고등어회 입고 여부 확인','반납 기준에 맞춰 전기차 충전'],['숙소에 두고 온 짐 확인','차량 반납 후 공항 셔틀 탑승','김포공항 버스 승차장 확인']]
 const stay=['스테이 잔다 · 첫날','스테이 잔다 · 둘째 날','호텔 윈스토리 · 1박','호텔 윈스토리 · 퇴실']
 const desc=['16시 이후, 22시 전 입실 · 독채 안채/바깥채 랜덤 배정. 항공 결항 증빙 시 전액 환불.','독채 · 자쿠지 이용 가능<br>내일 11시까지 체크아웃','잔다 11시 퇴실 → 윈스토리 15시부터 입실<br>스탠다드 더블 · 내일 11시까지 퇴실','11시 퇴실 마감 · 09시 출발 권장<br>10:30 조기 반납 가능 여부 확인']
@@ -21,7 +20,6 @@ status[1].unshift('숙소 출발')
 status[1][4]='숙소 복귀'
 status[2].push('숙소 복귀')
 status[3].push('도착지')
-extra[3].push('해피리움')
 routes[0].push([10,262,78,'잔다 복귀'])
 routes[1].forEach(p=>p[0]++)
 routes[1].unshift([1,244,82,'잔다 출발'])
@@ -29,9 +27,8 @@ routes[1][4][3]='잔다 복귀'
 routes[2].push([7,443,318,'호텔 복귀'])
 let day,items
 function map(){
-const pins=routes[day],strip=extra[day].map((v,i)=>'<button data-i="'+(i+(day?3:1))+'"><b>'+(i+(day?3:1))+'</b>'+v+'</button>').join(' → ')
-const block=strip?'<div class="strip">'+strip+'</div>':''
-$('route').innerHTML=(day?'':block)+`<svg class="map" viewBox="0 0 720 370" aria-label="제주 서부와 남부 방문 순서 약도">
+const pins=routes[day]
+$('route').innerHTML=`<svg class="map" viewBox="0 0 720 370" aria-label="제주 서부와 남부 방문 순서 약도">
 <defs><pattern id="sea" width="75" height="49" patternUnits="userSpaceOnUse"><path d="M10 24q5 5 10 0t10 0" fill="none" stroke="#bfdae9" stroke-width="2"/></pattern></defs>
 <rect width="720" height="370" fill="url(#sea)"/>
 <path fill="#f8f6e8" stroke="#c6dfc9" stroke-width="4" d="M730 17L610 24 574 37 555 29 497 46 459 39 417 64 374 57 324 78 275 70 253 84 232 72 211 98 180 104 153 126 110 128 99 157 70 173 57 206 32 225 41 247 20 263 53 290 57 323 82 349 123 338 149 353 170 331 192 339 236 309 276 320 313 303 339 322 406 320 446 340 477 333 506 347 546 323 596 330 643 313 681 322 730 295Z"/>
@@ -40,9 +37,14 @@ $('route').innerHTML=(day?'':block)+`<svg class="map" viewBox="0 0 720 370" aria
 <text x="541" y="177" text-anchor="middle" font-size="15" fill="#718777">한라산</text>
 <text x="28" y="38" fill="#458398" font-family="Georgia" font-style="italic" font-size="22">Jeju Island</text><text x="676" y="62" fill="#235c49" font-size="18">↑ N</text>
 <polyline points="${pins.map(p=>p[1]+','+p[2]).join(' ')}" fill="none" stroke="#cc4452" stroke-width="4" stroke-dasharray="8 5" stroke-linecap="round"/>
-${pins.map(([i,x,y,v])=>`<g class="pin" role="button" tabindex="0" aria-label="${i} ${v}" data-i="${i}" transform="translate(${x+(pins.filter(p=>p[1]===x&&p[2]===y).length>1?(i===pins.at(-1)[0]?36:-36):0)} ${y})"><path fill="#22533f" d="M-9 10L0 24L9 10Z"/><circle r="18" fill="#22533f" stroke="white" stroke-width="2"/><text text-anchor="middle" y="6" fill="white">${i}</text><text class="name" text-anchor="middle" y="-25">${v}</text></g>`).join('')}</svg>`+(day?block:'')
+${pins.map(([i,x,y,v])=>`<g class="pin" role="button" tabindex="0" aria-label="${i} ${v}" data-i="${i}" transform="translate(${x+(pins.filter(p=>p[1]===x&&p[2]===y).length>1?(i===pins.at(-1)[0]?36:-36):0)} ${y})"><path fill="#22533f" d="M-9 10L0 24L9 10Z"/><circle r="18" fill="#22533f" stroke="white" stroke-width="2"/><text text-anchor="middle" y="6" fill="white">${i}</text><text class="name" text-anchor="middle" y="-25">${v}</text></g>`).join('')}</svg>`
 }
 function choose(i,scroll){
+if(scroll && !routes[day].some(p=>p[0]===i)){
+ const details=$('stop'+i).querySelector('details')
+ details.open=!details.open
+ return
+}
 if(scroll && activeMap?.points[i]) activeMap.map.panTo(activeMap.points[i])
 const [t,v,d]=items[i-1]
 document.querySelectorAll('[data-i]').forEach(el=>el.classList.toggle(el.matches('.pin')?'active':el.matches('.item')?'selected':'sel',+el.dataset.i===i))
