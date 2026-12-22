@@ -7,8 +7,8 @@ const routes=[
 [[1,487,317,'윈스토리'],[2,422,85,'렌터카'],[3,559,57,'제주공항']]]
 const todo=[['신분증·운전면허증 챙기기','차량 외관 촬영 및 충전량 확인','입실 안내 문자 확인 후 답장','저녁 식당 선택 후 예약 여부 확인','밤 산책 시 방풍 외투 챙기기'],['9.81파크 개장 시간 확인','오름 갈 때 운동화와 방풍 외투 챙기기','자쿠지 이용 방법 확인'],['뚱보아저씨 성탄절 영업 확인','고등어회 입고 여부 확인','반납 기준에 맞춰 전기차 충전'],['숙소에 두고 온 짐 확인','차량 반납 후 공항 셔틀 탑승','김포공항 버스 승차장 확인']]
 const stay=['스테이 잔다 · 첫날','스테이 잔다 · 둘째 날','호텔 윈스토리 · 1박','호텔 윈스토리 · 퇴실']
-const desc=['16시 이후, 22시 전 입실 · 독채 안채/바깥채 랜덤 배정. 항공 결항 증빙 시 전액 환불.','독채 · 자쿠지 이용 가능<br>내일 11시까지 체크아웃','잔다 11시 퇴실 → 윈스토리 15시부터 입실<br>스탠다드 더블 · 내일 11시까지 퇴실','11시 퇴실 마감 · 09시 출발 권장<br>10:30 조기 반납 가능 여부 확인']
-const car=['07:30 광교 → 08:40 김포 예상<br>ZE281 김포 10:55 → 제주 12:10<br>13:00 차량 인수','애월 → 한림 → 애월<br>26일 12시까지 대여','애월 → 한경 → 안덕 → 서귀포<br>내일 계약상 반납은 12시','계약 12:00 반납 · 10:30 반납 권장<br>ZE210 제주 12:45 → 김포 14:00<br>16:10 김포 → 광교박물관']
+const desc=['16시 이후, 22시 전 입실 · 독채 안채/바깥채 랜덤 배정. 항공 결항 증빙 시 전액 환불.','독채 · 자쿠지 이용 가능<br>내일 11시까지 체크아웃','잔다 09:30 출발 → 윈스토리 15:30 체크인<br>스탠다드 더블 · 내일 11시까지 퇴실','11시 퇴실 마감 · 09시 출발 권장<br>10:30 조기 반납 가능 여부 확인']
+const car=['07:30 광교 → 08:40 김포 예상<br>ZE281 김포 10:55 → 제주 12:10<br>13:00 차량 인수','애월 → 한림 → 애월<br>26일 12시까지 대여','애월 → 남원 → 서귀포<br>내일 계약상 반납은 12시','계약 12:00 반납 · 10:30 반납 권장<br>ZE210 제주 12:45 → 김포 14:00<br>16:10 김포 → 광교박물관']
 const status=[['출발지','예매 완료','도착 예상','예매 완료','예매 완료','예약 완료','식당 미정','예약 완료','방문 예정','드라이브','식당 후보','예약 완료'],['이용 예정','점심 예정','산책 예정','체험 예정','방문 예정','숙박 예약'],['퇴실 예정','영업 확인','방문 예정','예약 완료','선택 코스','입고 확인'],['출발 권장','조기 반납 문의','예매 완료','도착 예정','예매 완료','하차']]
 // Continue each day from the previous night's lodging.
 trip[1].splice(1,0,['오전','스테이 잔다','전날 묵은 숙소에서 카트장으로 출발'])
@@ -51,41 +51,46 @@ if(scroll)$('route').scrollIntoView({block:'center'})
 }
 Object.assign(addresses,{'제주에인 감귤밭 카페':'제주특별자치도 서귀포시 호근서호로 20-14','화고 흑돼지 신시가지점':'제주특별자치도 서귀포시 신서로32번길 20'})
 addresses['남원큰엉해안경승지']='제주특별자치도 서귀포시 남원읍 태위로 522-17'
-trip[2].splice(4,0,['수목원 산책 후','남원큰엉해안경승지','큰엉 해안 산책. 바람이 강하면 산책 구간을 짧게 조정.',1])
-trip[2][5]=['산책 후','호텔 윈스토리','15시부터 입실 가능 · 주차 전 충전량 확인.']
-routes[2].splice(3,0,[4,660,279,'큰엉'])
-routes[2].forEach((pin,i)=>{pin[0]=i+1})
-status[2].splice(3,0,'산책 예정')
-const original25={trip:trip[2],route:routes[2],status:status[2]}
-let orchard=false
+Object.assign(addresses,{
+ '해변횟집':'제주시 애월읍 애월해안로 90',
+ '위미·남원 점심':'위미·남원 일대 (식당 미정)',
+ '봉꾸라주':'서귀포시 신서로48번길 5',
+ '우언트':'서귀포시 솔동산로22번길 11 2층'
+})
+trip[0][11][2]='흑돼지 저녁 식당 확정.'
+status[0][10]='식당 확정'
+todo[0][3]='고이정 방문 전 예약 상태 확인'
+trip[1][5]=['14:30','히피웅 감귤체험농장','유기농 귤청 500ml 만들기, 감귤 12알 따기와 무한 시식.']
+status[1][4]='예약 완료'
+trip[1][7][2]='숙소 복귀 후 자쿠지.'
+trip[1].push(['저녁','해변횟집','고등어회와 모둠회 · 전화 예약 여부 확인.'],['식사 후','스테이 잔다','숙소 복귀'])
+routes[1].push([8,201,137,'해변횟집'],[9,244,82,'잔다'])
+status[1].push('저녁 예정','숙소 복귀')
+trip[2]=['동백꽃과 큰엉, 서귀포의 크리스마스',
+ ['09:30','스테이 잔다','체크아웃 후 남원으로 출발.'],
+ ['11:00','제주동백수목원','동백꽃 산책 · 지도는 주차장 기준.'],
+ ['12:15','위미·남원 점심','당일 식당 선택.'],
+ ['13:30','남원큰엉해안경승지','한반도 포토존 산책 후 14:30 서귀포로 출발.'],
+ ['15:30','호텔 윈스토리','체크인 후 올레시장으로 이동.'],
+ ['체크인 후','서귀포매일올레시장','시장 구경 후 케이크 픽업.'],
+ ['17:00','봉꾸라주','예약한 케이크 픽업.'],
+ ['18:30','우언트','한식 저녁 · 2층.'],
+ ['저녁 후','호텔 윈스토리','호텔에서 와인과 케이크.']]
+routes[2]=[[1,244,82,'잔다'],[2,622,199,'동백수목원'],[4,667,257,'큰엉'],[5,444,311,'윈스토리'],[6,524,228,'올레시장'],[7,363,260,'봉꾸라주'],[8,553,309,'우언트'],[9,444,311,'호텔 복귀']]
+status[2]=['숙소 출발','방문 예정','식당 미정','산책 예정','숙박 예약','방문 예정','예약 완료','예약 완료','숙소 복귀']
+todo[2]=['위미·남원 점심 식당 정하기','17시 케이크 픽업','반납 기준에 맞춰 전기차 충전']
+
 function travelLeg(k){
  const labels=[
  ['정류장으로 이동','공항버스 약 70분','공항 내 이동 · 대기','항공 75분','셔틀 · 차량 6분, 대기 별도','식당 결정 후 이동시간 확인','사진관 이동 · 시간 확인 필요','촬영 후 이동 · 시간 확인 필요','카페에서 해안도로 이동','경유지 결정 후 이동시간 확인','숙소 이동시간 확인 필요'],
- ['20분 · 12.9km','점심 식당으로 이동','해변으로 이동','감귤농장으로 이동','금오름 주차장으로 이동','숙소로 복귀'],
- orchard?['27분 · 17.6km','위미리 주차장까지 · 당일 길찾기 확인','큰엉까지 · 당일 길찾기 확인','큰엉에서 카페까지 · 당일 길찾기 확인','9분 · 4.5km','13분 · 5.8km']:['27분 · 17.6km','위미리 주차장까지 · 당일 길찾기 확인','큰엉까지 · 당일 길찾기 확인','큰엉에서 호텔까지 · 당일 길찾기 확인','5분 · 1.4km','3분 · 0.9km','4분 · 1.2km'],
+ ['20분 · 12.9km','점심 식당으로 이동','해변으로 이동','감귤농장으로 이동','금오름 주차장으로 이동','숙소로 복귀','저녁 식당으로 이동','숙소로 복귀'],
+
+ ['남원으로 이동','점심 식당으로 이동','큰엉으로 이동','14:30 서귀포로 출발','시장으로 이동','케이크 픽업 이동','저녁 식당으로 이동','호텔 복귀'],
  ['61분 · 50.9km','셔틀 · 차량 11분, 대기 별도','항공 75분','공항 내 이동 · 대기','공항버스 탑승','정류장에서 귀가']]
  const label=labels[day][k]
- return /^\d/.test(label)?'차량 약 '+label:label
+ return /^\d+분/.test(label)?'차량 약 '+label:label
 }
 function render(n){
-$('options25')?.remove()
-if(n===2){
- const panel=document.createElement('div')
- panel.id='options25'
- panel.style.cssText='display:flex;gap:6px;padding:8px 12px;flex-wrap:wrap'
- $('route').before(panel)
- ;['올레시장 · 고등어회','🍊 감귤밭 · 화고'].forEach((name,i)=>{
- const b=document.createElement('button')
- b.textContent=name;b.setAttribute('aria-pressed',String(i===+orchard))
- b.style.cssText='padding:8px 12px;border-radius:10px;font-size:14px;background:'+(i===+orchard?'#205d49;color:white':'#fbedda')
- b.onclick=()=>{orchard=!!i;render(2)}
- panel.append(b)
- })
- trip[2]=orchard?[...original25.trip.slice(0,5),['산책 후','제주에인 감귤밭 카페','카페와 감귤밭 산책 · 성탄절 영업과 감귤 따기 가능 여부 확인',1],['17:30','화고 흑돼지 신시가지점','숙성 흑돼지 저녁 후보 · 성탄절 영업과 대기 확인',1],['식사 후','호텔 윈스토리','15시부터 입실 가능 · 저녁 후 체크인 가능 여부 확인']]:original25.trip
- routes[2]=orchard?[...original25.route.slice(0,4),[5,442,245,'감귤밭'],[6,381,316,'화고'],[7,549,321,'윈스토리']]:original25.route
- status[2]=orchard?[...original25.status.slice(0,4),'카페 후보','식당 후보','숙박 예약']:original25.status
-}
-
 day=n;items=trip[n].slice(1)
 $('days').innerHTML=days.map((v,i)=>'<button style="--c:'+colors[i]+'" aria-pressed="'+(i===n)+'" onclick="render('+i+')"><b>DAY 0'+(i+1)+'</b>12.'+(23+i)+' '+v+'</button>').join('')
 $('heading').textContent=trip[n][0]
@@ -95,7 +100,7 @@ $('list').innerHTML=items.map(([t,v,d],k)=>{
 const i=k+1,s=status[n][k],q=encodeURIComponent(v==='수원광교박물관'?'수원광교박물관(공항버스)':v==='제주공항 근처 점심'?'제주공항 맛집':v==='애월해안도로 드라이브'?'애월해안도로':addresses[v])
 return `<div id="stop${i}" class="item" data-i="${i}"><button class="place" onclick="choose(${i},true)"><span class="num">${i}</span><time>${t}</time><strong>${v}</strong><span class="tag ${/완료|숙박/.test(s)?'yes':''}">${s}</span></button><p>${d}</p><details><summary>주소 · 지도 열기</summary><p>${v==='수원광교박물관'?'박물관 기준 · ':''}${addresses[v]}</p><div class="links"><a target="_blank" rel="noreferrer" href="https://map.naver.com/p/search/${q}">네이버 지도 ↗</a><a target="_blank" rel="noreferrer" href="https://map.kakao.com/link/search/${q}">카카오맵 ↗</a></div></details></div>${k<items.length-1?'<div class="leg">'+travelLeg(k)+'</div>':''}`
 }).join('')
-$('notes').innerHTML=`<div class="memo"><small><span aria-hidden="true" style="font-size:10px">🏠</span> STAY　·　예약 완료</small><b>${stay[n]}</b><p>${desc[n]}</p></div><div class="memo"><small><span aria-hidden="true" style="font-size:10px">🚗</span> TRANSIT　·　${n===0||n===3?'버스·항공 예매 및 좌석 신청 완료':'차량 예약 완료'}</small><b>아이오닉 6 · 전기차</b><p>${car[n]}</p><a href="tel:0647119393">제주한라렌트카 064-711-9393</a></div><div class="memo"><small>CHECK LIST　/　12.${23+n}</small>${(n===2&&orchard?[todo[n][0],"감귤 체험과 화고 영업 확인",todo[n][2]]:todo[n]).map((v,i)=>'<label><input type="checkbox" id="jeju26-'+n+'-'+(n===2&&orchard&&i===1?'orchard':i)+'">'+v+'</label>').join('')}</div>`
+$('notes').innerHTML=`<div class="memo"><small><span aria-hidden="true" style="font-size:10px">🏠</span> STAY　·　예약 완료</small><b>${stay[n]}</b><p>${desc[n]}</p></div><div class="memo"><small><span aria-hidden="true" style="font-size:10px">🚗</span> TRANSIT　·　${n===0||n===3?'버스·항공 예매 및 좌석 신청 완료':'차량 예약 완료'}</small><b>아이오닉 6 · 전기차</b><p>${car[n]}</p><a href="tel:0647119393">제주한라렌트카 064-711-9393</a></div><div class="memo"><small>CHECK LIST　/　12.${23+n}</small>${todo[n].map((v,i)=>'<label><input type="checkbox" id="jeju26-'+n+'-'+i+'">'+v+'</label>').join('')}</div>`
 $('dayChecklist')?.remove()
 const checklist=$('notes').lastElementChild
 $('days').after(checklist)
