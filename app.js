@@ -30,6 +30,13 @@ $('focus').innerHTML='<div><strong>'+i+'. '+s.n+' · '+s.t+'</strong><p>'+s.a+'<
 $('jump').onclick=()=>$('stop'+i).scrollIntoView({block:'center'})
 if(scroll)$('route').scrollIntoView({block:'center'})
 }
+// 구간 길찾기: 직전 위치 확정 장소 → 다음 장소. 좌표를 받으면 roadMap이 정확한 링크로 바꿔요.
+function way(k){
+ const to=items[k+1],j=items.slice(0,k+1).findLastIndex(s=>s.p),from=items[j]
+ if(!to.p||!from||from.a===to.a)return ''
+ const e=s=>encodeURIComponent(s.a.replace(/ \d층$/,''))
+ return ` <a target="_blank" rel="noopener noreferrer" data-from="${j+1}" data-to="${k+2}" href="https://map.kakao.com/?sName=${e(from)}&eName=${e(to)}">${j<k?from.p[2]+' → '+to.p[2]+' ':''}길찾기 ↗</a>`
+}
 function copy(btn,text){
  navigator.clipboard?.writeText(text).then(()=>{btn.textContent='복사됨 ✓';setTimeout(()=>btn.textContent='주소 복사',1500)})
 }
@@ -43,7 +50,7 @@ roadMap(n)
 $('list').innerHTML=items.map((s,k)=>{
 const i=k+1,q=encodeURIComponent(s.q||s.a)
 const acts=(s.tel?`<a href="tel:${s.tel.replace(/-/g,'')}">📞 ${s.tel}</a>`:'')+(s.links||[]).map(([l,u])=>`<a target="_blank" rel="noreferrer" href="${u}">${l} ↗</a>`).join('')
-return `<div id="stop${i}" class="item" data-i="${i}"><button class="place" onclick="choose(${i},true)"><span class="num">${i}</span><time>${s.t}</time><strong><span aria-hidden="true">${icons[s.n]||'📍'}</span> ${s.n}</strong><span class="tag ${/완료|숙박/.test(s.s)?'yes':''}">${s.s}</span></button><p>${s.d}</p>${acts?'<div class="links acts">'+acts+'</div>':''}<details><summary>주소 · 지도 열기</summary><p>${s.n==='수원광교박물관'?'박물관 기준 · ':''}${s.a}</p><div class="links"><a target="_blank" rel="noreferrer" href="https://map.naver.com/p/search/${q}">네이버 지도 ↗</a><a target="_blank" rel="noreferrer" href="https://map.kakao.com/link/search/${q}">카카오맵 ↗</a><button onclick="copy(this,'${s.a}')">주소 복사</button></div></details></div>${s.leg?'<div class="leg">'+s.leg+'</div>':''}`
+return `<div id="stop${i}" class="item" data-i="${i}"><button class="place" onclick="choose(${i},true)"><span class="num">${i}</span><time>${s.t}</time><strong><span aria-hidden="true">${icons[s.n]||'📍'}</span> ${s.n}</strong><span class="tag ${/완료|숙박/.test(s.s)?'yes':''}">${s.s}</span></button><p>${s.d}</p>${acts?'<div class="links acts">'+acts+'</div>':''}<details><summary>주소 · 지도 열기</summary><p>${s.n==='수원광교박물관'?'박물관 기준 · ':''}${s.a}</p><div class="links"><a target="_blank" rel="noreferrer" href="https://map.naver.com/p/search/${q}">네이버 지도 ↗</a><a target="_blank" rel="noreferrer" href="https://map.kakao.com/link/search/${q}">카카오맵 ↗</a><button onclick="copy(this,'${s.a}')">주소 복사</button></div></details></div>${s.leg?'<div class="leg">'+s.leg+way(k)+'</div>':''}`
 }).join('')
 $('notes').innerHTML=`<div class="memo"><small><span aria-hidden="true" style="font-size:10px">🏠</span> STAY　·　예약 완료</small><b>${T.stay}</b><p>${T.desc}</p></div><div class="memo"><small><span aria-hidden="true" style="font-size:10px">🚗</span> TRANSIT　·　${n===0||n===3?'버스·항공 예매 및 좌석 신청 완료':'차량 예약 완료'}</small><b>아이오닉 6 · 전기차</b><p>${T.car}</p><a href="tel:0647119393">제주한라렌트카 064-711-9393</a></div>`
 $('dayChecklist')?.remove()
@@ -157,20 +164,13 @@ async function roadMap(n){
  fit()
  svg.style.display='none'
  activeMap={map,points}
- note.textContent='점선은 위치가 확정된 방문지의 순서예요. 식당 미정 및 드라이브 구간은 일정에서 확인하세요.'
+ note.textContent='점선은 위치가 확정된 방문지의 순서예요. 구간별 길찾기는 일정의 이동 줄에 있어요.'
  const reset=document.createElement('button')
  reset.textContent='전체 보기';reset.onclick=fit;reset.style.fontWeight='bold';note.append(reset)
- const links=document.createElement('div')
- links.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:8px'
- note.append(links)
- const place=j=>encodeURIComponent(stops[j].name)+','+path[j].getLat()+','+path[j].getLng()
- stops.slice(1).forEach((s,j)=>{
- const a=document.createElement('a')
- a.href='https://map.kakao.com/link/from/'+place(j)+'/to/'+place(j+1)
- a.target='_blank';a.rel='noopener noreferrer'
- a.style.cssText='background:#e5f2eb;border-radius:8px;padding:6px 9px;text-decoration:none'
- a.textContent=stops[j].i+' '+stops[j].label+' → '+s.i+' '+s.label+' ↗'
- links.append(a)
+ const place=i=>encodeURIComponent(items[i-1].n)+','+points[i].getLat()+','+points[i].getLng()
+ document.querySelectorAll('.leg a').forEach(l=>{
+ const f=+l.dataset.from,t=+l.dataset.to
+ if(points[f]&&points[t])l.href='https://map.kakao.com/link/from/'+place(f)+'/to/'+place(t)
  })
  }catch{
  box.remove();svg.style.display=''
