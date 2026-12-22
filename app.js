@@ -43,11 +43,14 @@ roadMap(n)
 $('list').innerHTML=items.map((s,k)=>{
 const i=k+1,q=encodeURIComponent(s.q||s.a)
 const acts=(s.tel?`<a href="tel:${s.tel.replace(/-/g,'')}">📞 ${s.tel}</a>`:'')+(s.links||[]).map(([l,u])=>`<a target="_blank" rel="noreferrer" href="${u}">${l} ↗</a>`).join('')
-return `<div id="stop${i}" class="item" data-i="${i}"><button class="place" onclick="choose(${i},true)"><span class="num">${i}</span><time>${s.t}</time><strong>${s.n}</strong><span class="tag ${/완료|숙박/.test(s.s)?'yes':''}">${s.s}</span></button><p>${s.d}</p>${acts?'<div class="links acts">'+acts+'</div>':''}<details><summary>주소 · 지도 열기</summary><p>${s.n==='수원광교박물관'?'박물관 기준 · ':''}${s.a}</p><div class="links"><a target="_blank" rel="noreferrer" href="https://map.naver.com/p/search/${q}">네이버 지도 ↗</a><a target="_blank" rel="noreferrer" href="https://map.kakao.com/link/search/${q}">카카오맵 ↗</a><button onclick="copy(this,'${s.a}')">주소 복사</button></div></details></div>${s.leg?'<div class="leg">'+s.leg+'</div>':''}`
+return `<div id="stop${i}" class="item" data-i="${i}"><button class="place" onclick="choose(${i},true)"><span class="num">${i}</span><time>${s.t}</time><strong><span aria-hidden="true">${icons[s.n]||'📍'}</span> ${s.n}</strong><span class="tag ${/완료|숙박/.test(s.s)?'yes':''}">${s.s}</span></button><p>${s.d}</p>${acts?'<div class="links acts">'+acts+'</div>':''}<details><summary>주소 · 지도 열기</summary><p>${s.n==='수원광교박물관'?'박물관 기준 · ':''}${s.a}</p><div class="links"><a target="_blank" rel="noreferrer" href="https://map.naver.com/p/search/${q}">네이버 지도 ↗</a><a target="_blank" rel="noreferrer" href="https://map.kakao.com/link/search/${q}">카카오맵 ↗</a><button onclick="copy(this,'${s.a}')">주소 복사</button></div></details></div>${s.leg?'<div class="leg">'+s.leg+'</div>':''}`
 }).join('')
 $('notes').innerHTML=`<div class="memo"><small><span aria-hidden="true" style="font-size:10px">🏠</span> STAY　·　예약 완료</small><b>${T.stay}</b><p>${T.desc}</p></div><div class="memo"><small><span aria-hidden="true" style="font-size:10px">🚗</span> TRANSIT　·　${n===0||n===3?'버스·항공 예매 및 좌석 신청 완료':'차량 예약 완료'}</small><b>아이오닉 6 · 전기차</b><p>${T.car}</p><a href="tel:0647119393">제주한라렌트카 064-711-9393</a></div>`
 $('dayChecklist')?.remove()
-$('days').insertAdjacentHTML('afterend','<div class="memo" id="dayChecklist"><small>12월 '+(23+n)+'일 '+days[n]+'요일 체크리스트 <span id="done"></span></small>'+T.todo.map(v=>'<label><input type="checkbox" data-k="jeju26:'+n+':'+v+'">'+v+'</label>').join('')+'</div>')
+let open=true
+try{open=localStorage.getItem('jeju26:checklist')!=='0'}catch{}
+$('plan').insertAdjacentHTML('afterend','<details class="memo" id="dayChecklist"'+(open?' open':'')+'><summary>12월 '+(23+n)+'일 '+days[n]+'요일 체크리스트 <span id="done"></span></summary><div>'+T.todo.map(v=>'<label><input type="checkbox" data-k="jeju26:'+n+':'+v+'">'+v+'</label>').join('')+'</div></details>')
+$('dayChecklist').ontoggle=e=>{try{localStorage.setItem('jeju26:checklist',e.target.open?'1':'0')}catch{}}
 const boxes=[...document.querySelectorAll('#dayChecklist input')]
 const count=()=>$('done').textContent=boxes.filter(b=>b.checked).length+'/'+boxes.length
 boxes.forEach(el=>{try{el.checked=localStorage.getItem(el.dataset.k)==='1'}catch{}el.onchange=()=>{count();try{localStorage.setItem(el.dataset.k,el.checked?'1':'0')}catch{}}})
